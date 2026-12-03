@@ -28,6 +28,7 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
 export default function StoryPage() {
   const root = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
+  const bgVideo = useRef<HTMLVideoElement>(null);
   useAnchorScroll(lenisRef);
 
   useEffect(() => {
@@ -35,6 +36,11 @@ export default function StoryPage() {
     const { on, off } = listeners();
     const stopLenis = createLenis(lenisRef);
     const reduce = prefersReducedMotion();
+    /* reduced motion: hold the video on its first frame */
+    if (reduce && bgVideo.current) {
+      bgVideo.current.removeAttribute("autoplay");
+      bgVideo.current.pause();
+    }
 
     const ctx = gsap.context(() => {
       /* ---------- Door reveal banner ---------- */
@@ -107,17 +113,19 @@ export default function StoryPage() {
         <section className="doors" aria-label="Our story">
           <div className="doors__stage">
             <div className="doors__bg" data-bg>
-              <img src="/img/hero-mist.jpg" alt="Mist over the jungle hills of Tabanan" />
+              <video ref={bgVideo} autoPlay muted loop playsInline preload="auto" poster="/img/story-bg.jpg" aria-hidden="true">
+                <source src="/img/story-bg.mp4" type="video/mp4" />
+              </video>
             </div>
 
             <div className="doors__title">
               <h1 data-title>Our story</h1>
             </div>
 
-            <a className="door door--left" href="#the-land" data-door="left" style={{ backgroundImage: "url('/img/hero-jungle.jpg')" }}>
+            <a className="door door--left" href="#the-land" data-door="left" style={{ backgroundImage: "url('/img/story-left.jpg')" }}>
               <span>The Land</span>
             </a>
-            <a className="door door--right" href="#the-homes" data-door="right" style={{ backgroundImage: "url('/img/welcome-feature.jpg')" }}>
+            <a className="door door--right" href="#the-homes" data-door="right" style={{ backgroundImage: "url('/img/story-right.jpg')" }}>
               <span>The Homes</span>
             </a>
 

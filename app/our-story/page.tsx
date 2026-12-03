@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Our Story - The Nest Bali",
     description: "A private villa sanctuary for slow, intentional living in Buwit, Tabanan, Bali.",
-    images: ["/img/hero-mist.jpg"],
+    images: ["/img/story-bg.jpg"],
     type: "website",
   },
 };
