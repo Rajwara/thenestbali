@@ -557,9 +557,6 @@ export default function NestSite() {
 
         {/* ========== INTRO STATEMENT ========== */}
         <section className="intro" id="about">
-          <p className="eyebrow" data-fade>
-            Welcome to The Nest
-          </p>
           <h2 className="intro__statement" data-words>
             <Words text="The Nest is more than a collection of homes. It is a philosophy of living - one that prioritises calm over chaos, space over density, and connection to nature over disconnection from it." />
           </h2>
@@ -620,7 +617,6 @@ export default function NestSite() {
         <section className="projects" id="villas">
           <div className="projects__pin">
             <div className="projects__head">
-              <p className="eyebrow">Stay with us</p>
               <h2 className="section-title">
                 The
                 <br />
@@ -687,9 +683,6 @@ export default function NestSite() {
         {/* ========== AMENITIES (hover image reveal) ========== */}
         <section className="services" id="amenities">
           <div className="section-head">
-            <p className="eyebrow" data-fade>
-              Shared spaces
-            </p>
             <h2 className="section-title" data-split>
               <SplitLines lines={["Resort-grade", <em key="e">amenities</em>]} />
             </h2>
@@ -720,9 +713,6 @@ export default function NestSite() {
         {/* ========== SURROUNDS ========== */}
         <section className="surrounds" id="surrounds">
           <div className="section-head">
-            <p className="eyebrow" data-fade>
-              The surrounds
-            </p>
             <h2 className="section-title" data-split>
               <SplitLines lines={["Buwit,", <em key="e">Tabanan</em>]} />
             </h2>
@@ -782,9 +772,6 @@ export default function NestSite() {
             <img src="/img/villa-signature.jpg" alt="" data-parallax="-12" />
           </div>
           <div className="invest__inner">
-            <p className="eyebrow" data-fade>
-              Invest in The Nest
-            </p>
             <div className="invest__grid">
               <h2 className="section-title" data-split>
                 <SplitLines lines={["Own your place", <em key="e">in the jungle</em>]} />
@@ -834,9 +821,6 @@ export default function NestSite() {
             <img src="/img/clubhouse-g2.jpg" alt="" data-parallax="-15" />
           </div>
           <div className="cta__content">
-            <p className="eyebrow eyebrow--light" data-fade>
-              Coming soon
-            </p>
             <h2 className="cta__title" data-split>
               <SplitLines lines={["Be first", <em key="e">to nest</em>]} />
             </h2>
