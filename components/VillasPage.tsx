@@ -292,11 +292,6 @@ export default function VillasPage() {
     else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 100, behavior: "smooth" });
   };
 
-  const pickVilla = (id: string) => {
-    setFeaturedId(id);
-    scrollTo(featuredRef.current);
-  };
-
   /* layout height changes when results change - keep ScrollTrigger positions right */
   useEffect(() => {
     const t = setTimeout(() => ScrollTrigger.refresh(), 60);
@@ -641,6 +636,9 @@ export default function VillasPage() {
                       <span><b>{featured.sqft?.toLocaleString("en-US")}</b> sq ft</span>
                     </div>
                     <div className="vl-feat__cta">
+                      <a href={`/villas/${featured.id}`} className="link-arrow">
+                        View full details <span>→</span>
+                      </a>
                       {stay ? (
                         <a href="/#waitlist" className="btn">Join the waitlist</a>
                       ) : (
@@ -699,20 +697,11 @@ export default function VillasPage() {
                 {/* Cards */}
                 <div className={`vl-grid vl-grid--${view}`} key={`${toQuery(f)}|${page}|${view}`}>
                   {shown.map((v, i) => (
-                    <article
+                    <a
                       key={v.id}
+                      href={`/villas/${v.id}`}
                       className={`vl-card${v.id === featured.id ? " is-current" : ""}`}
                       style={{ animationDelay: `${i * 0.06}s` }}
-                      onClick={() => pickVilla(v.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          pickVilla(v.id);
-                        }
-                      }}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Show ${v.name}`}
                     >
                       <div className="vl-card__img">
                         <img src={v.img} alt={v.name} loading="lazy" />
@@ -730,7 +719,7 @@ export default function VillasPage() {
                           <span>{v.setting === "riverside" ? "Riverside" : "Garden"}</span>
                         </div>
                       </div>
-                    </article>
+                    </a>
                   ))}
                 </div>
 

@@ -15,9 +15,9 @@ const PRINCIPLES = [
 ];
 
 const HOMES = [
-  { name: "Hobbit House", feat: "Organic architecture - communal pools", img: "/img/villa-hobbit.jpg" },
-  { name: "Lakeside", feat: "Three levels - cinema room - two villas only", img: "/img/villa-lakeside.jpg" },
-  { name: "Riverside Signature", feat: "Flagship villa - private gym - customisable", img: "/img/villa-signature.jpg" },
+  { id: "hobbit", name: "Hobbit House", feat: "Organic architecture - communal pools", img: "/img/villa-hobbit.jpg" },
+  { id: "lakeside", name: "Lakeside", feat: "Three levels - cinema room - two villas only", img: "/img/villa-lakeside.jpg" },
+  { id: "signature", name: "Riverside Signature", feat: "Flagship villa - private gym - customisable", img: "/img/villa-signature.jpg" },
 ];
 
 /* Map progress p within [a, b] to 0..1 */
@@ -215,7 +215,7 @@ export default function StoryPage() {
           </div>
           <div className="story-homes__grid">
             {HOMES.map((h) => (
-              <a href="/#villas" className="story-home" key={h.name}>
+              <a href={`/villas/${h.id}`} className="story-home" key={h.name}>
                 <div className="img-reveal">
                   <img src={h.img} alt={h.name} loading="lazy" />
                 </div>
@@ -225,7 +225,7 @@ export default function StoryPage() {
             ))}
           </div>
           <div className="story-homes__more" data-fade>
-            <a href="/#villas" className="link-arrow">
+            <a href="/villas" className="link-arrow">
               Explore all eleven villas <span>→</span>
             </a>
           </div>
