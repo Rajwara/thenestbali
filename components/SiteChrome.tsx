@@ -151,8 +151,8 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
       </div>
       <div className="footer__big" aria-hidden="true">The Nest Bali</div>
       <div className="footer__bottom">
-        <span>© 2026 The Nest Bali by Roam Resorts</span>
-        <span>Sales &amp; enquiries by ROAM International</span>
+        <span>© 2026 The Nest Bali. All rights reserved.</span>
+        <span>Privacy Policy · Terms</span>
         <a href="#top" className="link-line">Back to top ↑</a>
       </div>
     </footer>
