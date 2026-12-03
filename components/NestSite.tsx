@@ -558,7 +558,7 @@ export default function NestSite() {
         {/* ========== INTRO STATEMENT ========== */}
         <section className="intro" id="about">
           <p className="eyebrow" data-fade>
-            ( 01 ) Welcome to The Nest
+            Welcome to The Nest
           </p>
           <h2 className="intro__statement" data-words>
             <Words text="The Nest is more than a collection of homes. It is a philosophy of living - one that prioritises calm over chaos, space over density, and connection to nature over disconnection from it." />
@@ -620,7 +620,7 @@ export default function NestSite() {
         <section className="projects" id="villas">
           <div className="projects__pin">
             <div className="projects__head">
-              <p className="eyebrow">( 02 ) Stay with us</p>
+              <p className="eyebrow">Stay with us</p>
               <h2 className="section-title">
                 The
                 <br />
@@ -688,7 +688,7 @@ export default function NestSite() {
         <section className="services" id="amenities">
           <div className="section-head">
             <p className="eyebrow" data-fade>
-              ( 03 ) Shared spaces
+              Shared spaces
             </p>
             <h2 className="section-title" data-split>
               <SplitLines lines={["Resort-grade", <em key="e">amenities</em>]} />
@@ -721,7 +721,7 @@ export default function NestSite() {
         <section className="surrounds" id="surrounds">
           <div className="section-head">
             <p className="eyebrow" data-fade>
-              ( 04 ) The surrounds
+              The surrounds
             </p>
             <h2 className="section-title" data-split>
               <SplitLines lines={["Buwit,", <em key="e">Tabanan</em>]} />
@@ -783,7 +783,7 @@ export default function NestSite() {
           </div>
           <div className="invest__inner">
             <p className="eyebrow" data-fade>
-              ( 05 ) Invest in The Nest
+              Invest in The Nest
             </p>
             <div className="invest__grid">
               <h2 className="section-title" data-split>
@@ -835,7 +835,7 @@ export default function NestSite() {
           </div>
           <div className="cta__content">
             <p className="eyebrow eyebrow--light" data-fade>
-              ( 06 ) Coming soon
+              Coming soon
             </p>
             <h2 className="cta__title" data-split>
               <SplitLines lines={["Be first", <em key="e">to nest</em>]} />
