@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import BookingQuiz from "@/components/BookingQuiz";
 import { openBooking } from "@/lib/leads";
+import { scrollToTop } from "@/lib/motion";
 
 export const EMAIL = "info@roaminternational.com";
 
@@ -154,13 +155,48 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
       </div>
       <div className="footer__big" aria-hidden="true">The Nest Bali</div>
       <div className="footer__bottom">
-        <span>© 2026 The Nest Bali. All rights reserved.</span>
+        <span className="footer__spacer" aria-hidden="true"></span>
+        <span className="footer__copy">© 2026 The Nest Bali. All rights reserved.</span>
         <span className="footer__legal">
           <a href="/privacy" className="link-line">Privacy Policy</a>
           <a href="/terms" className="link-line">Terms</a>
         </span>
-        <a href="#top" className="link-line">Back to top ↑</a>
       </div>
+      <BackToTop />
     </footer>
   );
 }
+
+/* Floating "back to top" button: appears once you scroll, ring shows how far down the page you are */
+function BackToTop() {
+  const [show, setShow] = useState(false);
+  const ring = useRef<SVGCircleElement>(null);
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+      setShow(window.scrollY > 600);
+      if (ring.current) ring.current.style.strokeDashoffset = String(CIRC * (1 - p));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+  return (
+    <button type="button" className={`totop${show ? " is-on" : ""}`} aria-label="Back to top" tabIndex={show ? 0 : -1} onClick={scrollToTop}>
+      <svg className="totop__ring" viewBox="0 0 52 52" aria-hidden="true">
+        <circle cx="26" cy="26" r={R} />
+        <circle ref={ring} cx="26" cy="26" r={R} style={{ strokeDasharray: CIRC, strokeDashoffset: CIRC }} />
+      </svg>
+      <svg className="totop__arrow" viewBox="0 0 14 16" aria-hidden="true">
+        <path d="M7 15V1M1 7l6-6 6 6" />
+      </svg>
+    </button>
+  );
+}
+const R = 24;
+const CIRC = 2 * Math.PI * R;

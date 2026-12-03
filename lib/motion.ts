@@ -22,6 +22,12 @@ export function lockScroll(locked: boolean) {
   }
 }
 
+/* Smooth scroll to the top of the page, with or without Lenis */
+export function scrollToTop() {
+  if (active) active.scrollTo(0);
+  else window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+}
+
 export function createLenis(ref: MutableRefObject<Lenis | null>) {
   if (prefersReducedMotion()) return () => {};
   const lenis = new Lenis({ duration: 1.2, smoothWheel: true });

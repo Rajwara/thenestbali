@@ -97,7 +97,7 @@ export default function VillaDetail({ id }: { id: string }) {
   }, []);
 
   return (
-    <div ref={root}>
+    <div ref={root} className="vd">
       <SiteHeader current="villas" />
 
       <main id="top" className="vl vd">
