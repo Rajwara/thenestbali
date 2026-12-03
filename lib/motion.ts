@@ -12,6 +12,16 @@ export function prefersReducedMotion() {
 }
 
 /* Smooth scroll driven by the GSAP ticker so ScrollTrigger stays in sync */
+/* The page's Lenis instance, so popups outside the page component can pause scrolling */
+let active: Lenis | null = null;
+export function lockScroll(locked: boolean) {
+  document.body.style.overflow = locked ? "hidden" : "";
+  if (active) {
+    if (locked) active.stop();
+    else active.start();
+  }
+}
+
 export function createLenis(ref: MutableRefObject<Lenis | null>) {
   if (prefersReducedMotion()) return () => {};
   const lenis = new Lenis({ duration: 1.2, smoothWheel: true });
@@ -20,10 +30,12 @@ export function createLenis(ref: MutableRefObject<Lenis | null>) {
   gsap.ticker.add(tick);
   gsap.ticker.lagSmoothing(0);
   ref.current = lenis;
+  active = lenis;
   return () => {
     gsap.ticker.remove(tick);
     lenis.destroy();
     ref.current = null;
+    if (active === lenis) active = null;
   };
 }
 
@@ -64,6 +76,14 @@ type On = ReturnType<typeof listeners>["on"];
 
 /* Reveals shared by all pages. Call inside gsap.context(). */
 export function sharedReveals() {
+  /* Feature frame expands to full screen (every page with a .feature section) */
+  gsap.utils.toArray<HTMLElement>(".feature").forEach((sec) => {
+    gsap
+      .timeline({ scrollTrigger: { trigger: sec, start: "top 80%", end: "center center", scrub: 1 } })
+      .fromTo(sec.querySelector(".feature__frame"), { clipPath: "inset(12% 14% 12% 14%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none" })
+      .to(sec.querySelector(".feature__img"), { scale: 1, ease: "none" }, 0);
+  });
+
   /* Fade up */
   gsap.utils.toArray<HTMLElement>("[data-fade]").forEach((el) => {
     gsap.from(el, { y: 50, opacity: 0, duration: 1.6, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 88%" } });

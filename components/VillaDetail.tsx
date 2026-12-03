@@ -10,6 +10,7 @@ import { AMENITIES, DISTANCES } from "@/lib/site";
 import { createLenis, listeners, magneticButtons, sharedReveals, useAnchorScroll } from "@/lib/motion";
 import { SplitLines } from "@/components/Text";
 import { EMAIL, SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { openBooking } from "@/lib/leads";
 
 const HOMES = VILLAS.filter((v) => !v.clubhouse);
 const priceN = (v: Villa) => Number(v.price.replace(/[^0-9]/g, ""));
@@ -126,7 +127,7 @@ export default function VillaDetail({ id }: { id: string }) {
               <span className="vd-hero__big">{v.price}</span>
               <div className="vd-hero__actions">
                 <a href={enquire} className="btn">Enquire to own</a>
-                <a href="/#waitlist" className="vl-chip">Book a stay - opening 2027</a>
+                <button type="button" className="vl-chip" onClick={() => openBooking(v.id)}>Check availability to stay</button>
               </div>
             </div>
           </div>
@@ -250,6 +251,7 @@ export default function VillaDetail({ id }: { id: string }) {
                 <li><span>Setting</span><b>{settingLabel(v)}</b></li>
               </ul>
               <a href={enquire} className="btn vd-card__btn">Enquire to own</a>
+              <button type="button" className="btn btn--outline vd-card__btn" onClick={() => openBooking(v.id)}>Check availability to stay</button>
               <a href={brochure} className="vd-card__link">Request the investment brochure</a>
               <p className="vd-card__note">
                 Sales &amp; enquiries by ROAM International

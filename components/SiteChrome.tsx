@@ -1,20 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import BookingQuiz from "@/components/BookingQuiz";
+import { openBooking } from "@/lib/leads";
 
 export const EMAIL = "info@roaminternational.com";
 
 type HeaderProps = {
   /* true on the homepage: section links stay on the page */
   home?: boolean;
-  /* opens the waitlist modal (homepage); otherwise the button links to the waitlist */
-  onBook?: () => void;
   /* light logo and links while the header sits over a dark banner */
   overlay?: boolean;
   current?: "story" | "villas";
 };
 
-export function SiteHeader({ home = false, onBook, overlay = false, current }: HeaderProps) {
+export function SiteHeader({ home = false, overlay = false, current }: HeaderProps) {
   const base = home ? "" : "/";
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLElement>(null);
@@ -71,15 +71,9 @@ export function SiteHeader({ home = false, onBook, overlay = false, current }: H
             </a>
           ))}
         </nav>
-        {onBook ? (
-          <button type="button" className="btn btn--small" onClick={onBook}>
-            Book your stay
-          </button>
-        ) : (
-          <a href="/#waitlist" className="btn btn--small">
-            Join the waitlist
-          </a>
-        )}
+        <button type="button" className="btn btn--small" onClick={() => openBooking()}>
+          Book your stay
+        </button>
         <button className="header__burger" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((o) => !o)}>
           <span></span>
           <span></span>
@@ -95,8 +89,19 @@ export function SiteHeader({ home = false, onBook, overlay = false, current }: H
             </a>
           ))}
           <a href={`${base}#waitlist`}>Waitlist</a>
+          <a
+            href="#book"
+            onClick={(e) => {
+              e.preventDefault();
+              openBooking();
+            }}
+          >
+            Book your stay
+          </a>
         </nav>
       </div>
+
+      <BookingQuiz />
     </>
   );
 }

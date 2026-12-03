@@ -7,8 +7,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type Lenis from "lenis";
 import { VILLAS } from "@/lib/villas";
 import { AMENITIES, DISTANCES } from "@/lib/site";
-import { createLenis, listeners, magneticButtons, scrollToTarget, sharedReveals, useAnchorScroll } from "@/lib/motion";
+import { createLenis, listeners, lockScroll, magneticButtons, scrollToTarget, sharedReveals, useAnchorScroll } from "@/lib/motion";
 import { SplitLines, Words } from "@/components/Text";
+import { openBooking, postLead } from "@/lib/leads";
 import { EMAIL, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 
 type Kind = "stay" | "invest";
@@ -17,25 +18,6 @@ const CLUBHOUSE = VILLAS.findIndex((v) => v.clubhouse);
 const HOMES = VILLAS.map((v, i) => ({ v, i })).filter(({ v }) => !v.clubhouse);
 const plural = (n: number) => (n > 1 ? "s" : "");
 const pad2 = (n: number) => String(n).padStart(2, "0");
-
-/* Send a lead to /api/leads (fire-and-forget) */
-function postLead(form: HTMLFormElement) {
-  try {
-    const fd = new FormData(form);
-    const code = (fd.get("areacode") || "").toString().trim();
-    if (code) {
-      fd.set("phone", `${code} ${(fd.get("phone") || "").toString().trim()}`.trim());
-      fd.delete("areacode");
-    }
-    fetch("/api/leads", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams(fd as unknown as Record<string, string>).toString(),
-    }).catch(() => {});
-  } catch {
-    /* ignore */
-  }
-}
 
 /* Name, email, phone, interest - shared by the waitlist section and the modal */
 function LeadFields({ source, interest, onInterest }: { source: string; interest?: string; onInterest?: (v: string) => void }) {
@@ -106,13 +88,7 @@ export default function NestSite() {
   };
   /* ---------- body + scroll lock ---------- */
   useEffect(() => {
-    const locked = wOpen || vOpen;
-    document.body.style.overflow = locked ? "hidden" : "";
-    const l = lenisRef.current;
-    if (l) {
-      if (locked) l.stop();
-      else l.start();
-    }
+    lockScroll(wOpen || vOpen);
   }, [wOpen, vOpen]);
 
   /* ---------- keyboard ---------- */
@@ -228,11 +204,6 @@ export default function NestSite() {
         });
       });
 
-      /* Feature frame expands to full screen */
-      gsap
-        .timeline({ scrollTrigger: { trigger: ".feature", start: "top 80%", end: "center center", scrub: 1 } })
-        .fromTo(".feature__frame", { clipPath: "inset(12% 14% 12% 14%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none" })
-        .to(".feature__img", { scale: 1, ease: "none" }, 0);
 
       /* Marquee, faster with scroll velocity */
       const loop = gsap.to(".marquee__track", { xPercent: -50, duration: 22, ease: "none", repeat: -1 });
@@ -313,7 +284,7 @@ export default function NestSite() {
         <span className="cursor__label">View</span>
       </div>
 
-      <SiteHeader home onBook={() => openWaitlist("stay")} />
+      <SiteHeader home />
 
       <main id="top">
         {/* ========== HERO ========== */}
@@ -716,10 +687,11 @@ export default function NestSite() {
               className="btn"
               onClick={() => {
                 setVOpen(false);
-                openWaitlist("stay");
+                if (isClub) openWaitlist("stay");
+                else openBooking(villa.id);
               }}
             >
-              {isClub ? "Join the waitlist" : "Book your stay - coming soon"}
+              {isClub ? "Join the waitlist" : "Check availability"}
             </button>
           </div>
         </div>
