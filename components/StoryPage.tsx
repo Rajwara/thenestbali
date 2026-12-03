@@ -123,10 +123,10 @@ export default function StoryPage() {
             </div>
 
             <a className="door door--left" href="#the-land" data-door="left" style={{ backgroundImage: "url('/img/story-left.jpg')" }}>
-              <span>The Land</span>
+              <span>The Rooms</span>
             </a>
             <a className="door door--right" href="#the-homes" data-door="right" style={{ backgroundImage: "url('/img/story-right.jpg')" }}>
-              <span>The Homes</span>
+              <span>The Suites</span>
             </a>
 
             <p className="doors__hint" aria-hidden="true">
