@@ -71,8 +71,8 @@ export function useAnchorScroll(lenisRef: MutableRefObject<Lenis | null>) {
 /* Collects event listeners so they can be removed on unmount */
 export function listeners() {
   const offs: (() => void)[] = [];
-  const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement | Window, ev: K, fn: (e: HTMLElementEventMap[K]) => void) => {
-    el.addEventListener(ev, fn as EventListener);
+  const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement | Window, ev: K, fn: (e: HTMLElementEventMap[K]) => void, opts?: AddEventListenerOptions) => {
+    el.addEventListener(ev, fn as EventListener, opts);
     offs.push(() => el.removeEventListener(ev, fn as EventListener));
   };
   return { on, off: () => offs.forEach((f) => f()) };

@@ -170,17 +170,46 @@ export default function NestSite() {
       if (float && floatImg && canHover) {
         const xTo = gsap.quickTo(float, "x", { duration: 0.6, ease: "power3" });
         const yTo = gsap.quickTo(float, "y", { duration: 0.6, ease: "power3" });
+        let shown: HTMLElement | null = null;
+        let px = -1;
+        let py = -1;
+        /* overwrite: a quick enter + leave must not let the slower "show" tween win */
+        const show = (row: HTMLElement) => {
+          if (shown === row) return;
+          shown = row;
+          floatImg.src = row.dataset.img || "";
+          gsap.to(float, { opacity: 1, scale: 1, rotate: gsap.utils.random(-6, 6), duration: 0.5, ease: "power3.out", overwrite: true });
+        };
+        const hide = () => {
+          if (!shown) return;
+          shown = null;
+          gsap.to(float, { opacity: 0, scale: 0.6, duration: 0.35, ease: "power3.in", overwrite: true });
+        };
+        /* which amenity row (if any) is under the pointer right now */
+        const check = () => {
+          if (px < 0) return;
+          const row = (document.elementFromPoint(px, py) as HTMLElement | null)?.closest<HTMLElement>(".service");
+          if (row) show(row);
+          else hide();
+        };
+        const list = q(".services__list");
         document.querySelectorAll<HTMLElement>(".service").forEach((row) => {
-          on(row, "mouseenter", () => {
-            floatImg.src = row.dataset.img || "";
-            gsap.to(float, { opacity: 1, scale: 1, rotate: gsap.utils.random(-6, 6), duration: 0.5, ease: "power3.out" });
-          });
-          on(row, "mouseleave", () => gsap.to(float, { opacity: 0, scale: 0.6, duration: 0.4, ease: "power3.in" }));
-          on(row, "mousemove", (e) => {
-            xTo(e.clientX - 150);
-            yTo(e.clientY - 190);
-          });
+          on(row, "mouseenter", () => show(row));
         });
+        if (list) on(list, "mouseleave", hide);
+        on(window, "pointermove", (e) => {
+          px = e.clientX;
+          py = e.clientY;
+          if (shown) {
+            xTo(px - 150);
+            yTo(py - 190);
+          }
+          if (shown && !(e.target as HTMLElement).closest?.(".service")) hide();
+        });
+        /* smooth scrolling moves rows out from under a still cursor without a mouseleave */
+        on(window, "scroll", check, { passive: true });
+        on(document.documentElement, "mouseleave", hide);
+        on(window, "blur", hide);
       }
 
       /* Villas: pinned horizontal gallery (desktop) */
