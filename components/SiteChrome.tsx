@@ -11,7 +11,7 @@ type HeaderProps = {
   onBook?: () => void;
   /* light logo and links while the header sits over a dark banner */
   overlay?: boolean;
-  current?: "story";
+  current?: "story" | "villas";
 };
 
 export function SiteHeader({ home = false, onBook, overlay = false, current }: HeaderProps) {
@@ -22,7 +22,7 @@ export function SiteHeader({ home = false, onBook, overlay = false, current }: H
   const links = [
     { href: `${base}#about`, label: "The Nest" },
     { href: "/our-story", label: "Our Story", id: "story" },
-    { href: `${base}#villas`, label: "Villas" },
+    { href: "/villas", label: "Villas", id: "villas" },
     { href: `${base}#amenities`, label: "Amenities" },
     { href: `${base}#surrounds`, label: "Surrounds" },
     { href: `${base}#invest`, label: "Invest" },
@@ -123,7 +123,7 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
             <p>
               <a href="/our-story" className="link-line">Our Story</a>
               <br />
-              <a href={`${base}#villas`} className="link-line">The Villas</a>
+              <a href="/villas" className="link-line">The Villas</a>
             </p>
           </div>
           <div>

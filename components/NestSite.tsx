@@ -434,6 +434,9 @@ export default function NestSite() {
                 Eleven distinct designs, from hillside lofts to riverside sanctuaries - each with its own character, each made
                 for slower days.
               </p>
+              <a href="/villas" className="link-arrow projects__all">
+                Browse &amp; filter all villas <span>→</span>
+              </a>
               <p className="projects__progress">
                 <span className="projects__current">01</span> / {pad2(HOMES.length)}
               </p>
