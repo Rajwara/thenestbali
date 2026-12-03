@@ -10,6 +10,7 @@ import { AMENITIES, DISTANCES } from "@/lib/site";
 import { createLenis, listeners, lockScroll, magneticButtons, scrollToTarget, sharedReveals, useAnchorScroll } from "@/lib/motion";
 import { SplitLines, Words } from "@/components/Text";
 import { openBooking, postLead } from "@/lib/leads";
+import Select from "@/components/Select";
 import { EMAIL, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 
 type Kind = "stay" | "invest";
@@ -32,20 +33,31 @@ function LeadFields({ source, interest, onInterest }: { source: string; interest
       <input className="cta__code" type="tel" name="areacode" placeholder="+44" required />
       <input className="cta__phone" type="tel" name="phone" placeholder="Phone number" required />
       {onInterest ? (
-        <select name="interest" value={interest} onChange={(e) => onInterest(e.target.value)}>
-          <option value="stay">I&apos;d like to stay at The Nest</option>
-          <option value="invest">I&apos;d like to invest in a villa</option>
-          <option value="both">Both - staying and investing</option>
-        </select>
+        <Select
+          theme="glass"
+          name="interest"
+          aria-label="Interest"
+          value={interest}
+          onChange={onInterest}
+          options={[
+            { value: "stay", label: "I'd like to stay at The Nest" },
+            { value: "invest", label: "I'd like to invest in a villa" },
+            { value: "both", label: "Both - staying and investing" },
+          ]}
+        />
       ) : (
-        <select name="interest" defaultValue="" required>
-          <option value="" disabled>
-            Interest
-          </option>
-          <option value="stay">Staying at The Nest</option>
-          <option value="invest">Investing in a villa</option>
-          <option value="both">Both</option>
-        </select>
+        <Select
+          theme="glass"
+          name="interest"
+          aria-label="Interest"
+          placeholder="Interest"
+          required
+          options={[
+            { value: "stay", label: "Staying at The Nest" },
+            { value: "invest", label: "Investing in a villa" },
+            { value: "both", label: "Both" },
+          ]}
+        />
       )}
     </>
   );

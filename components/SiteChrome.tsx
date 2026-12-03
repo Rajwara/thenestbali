@@ -11,7 +11,7 @@ type HeaderProps = {
   home?: boolean;
   /* light logo and links while the header sits over a dark banner */
   overlay?: boolean;
-  current?: "story" | "villas";
+  current?: "story" | "villas" | "contact";
 };
 
 export function SiteHeader({ home = false, overlay = false, current }: HeaderProps) {
@@ -26,6 +26,7 @@ export function SiteHeader({ home = false, overlay = false, current }: HeaderPro
     { href: `${base}#amenities`, label: "Amenities" },
     { href: `${base}#surrounds`, label: "Surrounds" },
     { href: `${base}#invest`, label: "Invest" },
+    { href: "/contact", label: "Contact", id: "contact" },
   ];
 
   useEffect(() => {
@@ -135,6 +136,8 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
             <h4>Contact</h4>
             <p>
               <a href={`mailto:${EMAIL}`} className="link-line">{EMAIL}</a>
+              <br />
+              <a href="/contact" className="link-line">Contact us</a>
               <br />
               <a href={`${base}#waitlist`} className="link-line">Join the waitlist</a>
             </p>

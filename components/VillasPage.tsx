@@ -9,6 +9,7 @@ import type { Villa } from "@/lib/villas";
 import { createLenis, listeners, magneticButtons, sharedReveals, useAnchorScroll } from "@/lib/motion";
 import { SplitLines } from "@/components/Text";
 import { EMAIL, SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import Select from "@/components/Select";
 
 /* ---------------------------------------------------------
    Data
@@ -501,50 +502,50 @@ export default function VillasPage() {
               <span>Looking for</span>
               <input type="search" placeholder="Villa name or feature" value={f.q} onChange={(e) => set("q", e.target.value)} />
             </label>
-            <label className="vl-field">
+            <div className="vl-field">
               <span>Bedrooms</span>
-              <select value={bedsValue} onChange={(e) => e.target.value !== "custom" && set("beds", e.target.value === "any" ? [] : [Number(e.target.value)])}>
-                <option value="any">Any bedrooms</option>
-                {[1, 2, 3, 4].map((n) => (
-                  <option key={n} value={n}>
-                    {plural(n, "bedroom")}
-                  </option>
-                ))}
-                {bedsValue === "custom" && <option value="custom">{f.beds.join(", ")} bedrooms</option>}
-              </select>
-            </label>
-            <label className="vl-field">
+              <Select
+                aria-label="Bedrooms"
+                value={bedsValue}
+                onChange={(v) => v !== "custom" && set("beds", v === "any" ? [] : [Number(v)])}
+                options={[
+                  { value: "any", label: "Any bedrooms" },
+                  ...[1, 2, 3, 4].map((n) => ({ value: String(n), label: plural(n, "bedroom") })),
+                  ...(bedsValue === "custom" ? [{ value: "custom", label: `${f.beds.join(", ")} bedrooms`, disabled: true }] : []),
+                ]}
+              />
+            </div>
+            <div className="vl-field">
               <span>Price</span>
-              <select
+              <Select
+                aria-label="Price"
                 value={pricePreset}
                 disabled={stay}
-                onChange={(e) => {
-                  const p = PRICE_PRESETS.find((x) => x.id === e.target.value);
+                onChange={(v) => {
+                  const p = PRICE_PRESETS.find((x) => x.id === v);
                   if (!p) return;
                   setF((prev) => ({ ...prev, min: p.min, max: p.max }));
                   setPage(1);
                 }}
-              >
-                {PRICE_PRESETS.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.label}
-                  </option>
-                ))}
-                {pricePreset === "custom" && (
-                  <option value="custom">
-                    {fmtMoney(f.min)} – {fmtMoney(f.max)}
-                  </option>
-                )}
-              </select>
-            </label>
-            <label className="vl-field">
+                options={[
+                  ...PRICE_PRESETS.map((p) => ({ value: p.id, label: p.label })),
+                  ...(pricePreset === "custom" ? [{ value: "custom", label: `${fmtMoney(f.min)} – ${fmtMoney(f.max)}`, disabled: true }] : []),
+                ]}
+              />
+            </div>
+            <div className="vl-field">
               <span>Setting</span>
-              <select value={f.setting} onChange={(e) => set("setting", e.target.value as Setting)}>
-                <option value="any">Any setting</option>
-                <option value="riverside">Riverside</option>
-                <option value="garden">Garden &amp; jungle</option>
-              </select>
-            </label>
+              <Select
+                aria-label="Setting"
+                value={f.setting}
+                onChange={(v) => set("setting", v as Setting)}
+                options={[
+                  { value: "any", label: "Any setting" },
+                  { value: "riverside", label: "Riverside" },
+                  { value: "garden", label: "Garden & jungle" },
+                ]}
+              />
+            </div>
           </div>
           <div className="vl-search__bottom">
             <Segmented
@@ -665,16 +666,15 @@ export default function VillasPage() {
 
                 {/* Toolbar */}
                 <div className="vl-toolbar">
-                  <label className="vl-sort">
+                  <div className="vl-sort">
                     <span>Sort by</span>
-                    <select value={f.sort} onChange={(e) => set("sort", e.target.value as Sort)}>
-                      {SORTS.filter((s) => !(stay && s.id.startsWith("price"))).map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                    <Select
+                      aria-label="Sort by"
+                      value={f.sort}
+                      onChange={(v) => set("sort", v as Sort)}
+                      options={SORTS.filter((s) => !(stay && s.id.startsWith("price"))).map((s) => ({ value: s.id, label: s.label }))}
+                    />
+                  </div>
                   <div className="vl-views" role="radiogroup" aria-label="Layout">
                     <button type="button" role="radio" aria-checked={view === "grid"} className={view === "grid" ? "is-on" : ""} onClick={() => setView("grid")} aria-label="Grid view">
                       <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5" /><rect x="9" y="1" width="6" height="6" rx="1.5" /><rect x="1" y="9" width="6" height="6" rx="1.5" /><rect x="9" y="9" width="6" height="6" rx="1.5" /></svg>
