@@ -1,17 +1,19 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
-import type { FormEvent, ReactNode } from "react";
+import type { FormEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
+import type Lenis from "lenis";
 import { VILLAS } from "@/lib/villas";
+import { createLenis, listeners, magneticButtons, scrollToTarget, sharedReveals, useAnchorScroll } from "@/lib/motion";
+import { SplitLines, Words } from "@/components/Text";
+import { EMAIL, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 
 type Kind = "stay" | "invest";
 
 const CLUBHOUSE = VILLAS.findIndex((v) => v.clubhouse);
 const HOMES = VILLAS.map((v, i) => ({ v, i })).filter(({ v }) => !v.clubhouse);
-const EMAIL = "info@roaminternational.com";
 const plural = (n: number) => (n > 1 ? "s" : "");
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
@@ -30,34 +32,6 @@ const DISTANCES = [
   { n: 25, u: "min", place: "Seminyak" },
   { n: 1, u: "hr", place: "Airport" },
 ];
-
-/* Heading split into masked lines (animated by [data-split]) */
-function SplitLines({ lines }: { lines: ReactNode[] }) {
-  return (
-    <>
-      {lines.map((l, i) => (
-        <span className="split-line" key={i}>
-          <span>{l}</span>
-        </span>
-      ))}
-    </>
-  );
-}
-
-/* Paragraph split into words (highlighted on scroll by [data-words]) */
-function Words({ text }: { text: string }) {
-  const words = text.trim().split(/\s+/);
-  return (
-    <>
-      {words.map((w, i) => (
-        <Fragment key={i}>
-          <span className="word">{w}</span>
-          {i < words.length - 1 ? " " : null}
-        </Fragment>
-      ))}
-    </>
-  );
-}
 
 /* Send a lead to /api/leads (fire-and-forget) */
 function postLead(form: HTMLFormElement) {
@@ -114,7 +88,6 @@ export default function NestSite() {
   const root = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
-  const [menuOpen, setMenuOpen] = useState(false);
   const [wlSent, setWlSent] = useState(false);
 
   const [wOpen, setWOpen] = useState(false);
@@ -146,18 +119,7 @@ export default function NestSite() {
     setWDone(false);
     setWOpen(true);
   };
-  const scrollToId = (id: string) => {
-    const el = id === "#top" ? 0 : document.querySelector<HTMLElement>(id);
-    if (el === null) return;
-    if (lenisRef.current) lenisRef.current.scrollTo(el, { offset: 0 });
-    else window.scrollTo({ top: el === 0 ? 0 : el.offsetTop, behavior: "smooth" });
-  };
-
   /* ---------- body + scroll lock ---------- */
-  useEffect(() => {
-    document.body.classList.toggle("menu-open", menuOpen);
-  }, [menuOpen]);
-
   useEffect(() => {
     const locked = wOpen || vOpen;
     document.body.style.overflow = locked ? "hidden" : "";
@@ -176,7 +138,6 @@ export default function NestSite() {
       if (e.key === "Escape") {
         setWOpen(false);
         setVOpen(false);
-        setMenuOpen(false);
       }
       const k = keys.current;
       if (k.vOpen && k.len > 1) {
@@ -188,62 +149,27 @@ export default function NestSite() {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  /* ---------- in-page anchor links (smooth via Lenis) ---------- */
-  useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
-      if (!a) return;
-      const id = a.getAttribute("href") || "";
-      if (id !== "#top" && !document.querySelector(id)) return;
-      e.preventDefault();
-      setMenuOpen(false);
-      scrollToId(id);
-    };
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
-  }, []);
+  useAnchorScroll(lenisRef);
 
   /* ---------- animations (GSAP + ScrollTrigger + Lenis) ---------- */
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canHover = window.matchMedia("(hover: hover)").matches;
-    const cleanups: (() => void)[] = [];
-    const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement | Window, ev: K, fn: (e: HTMLElementEventMap[K]) => void) => {
-      el.addEventListener(ev, fn as EventListener);
-      cleanups.push(() => el.removeEventListener(ev, fn as EventListener));
-    };
+    const { on, off } = listeners();
+    const stopLenis = createLenis(lenisRef);
+    const lenis = lenisRef.current;
+    lenis?.stop();
 
-    /* Smooth scroll */
-    let lenis: Lenis | null = null;
-    let lenisTick: ((t: number) => void) | null = null;
-    if (!reduceMotion) {
-      lenis = new Lenis({ duration: 1.2, smoothWheel: true });
-      lenis.on("scroll", ScrollTrigger.update);
-      lenisTick = (t: number) => lenis!.raf(t * 1000);
-      gsap.ticker.add(lenisTick);
-      gsap.ticker.lagSmoothing(0);
-      lenis.stop();
-      lenisRef.current = lenis;
+    /* Arriving from another page with a #section in the URL */
+    const hash = window.location.hash;
+    if (hash) {
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      window.scrollTo(0, 0);
     }
     document.body.classList.add("is-loading");
 
     const ctx = gsap.context(() => {
       const q = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s);
-
-      /* Header hide / show */
-      const h = q(".header")!;
-      let last = 0;
-      ScrollTrigger.create({
-        start: 0,
-        end: "max",
-        onUpdate: (self) => {
-          const y = self.scroll();
-          h.classList.toggle("is-scrolled", y > 40);
-          h.classList.toggle("is-hidden", y > last && y > 400 && !document.body.classList.contains("menu-open"));
-          last = y;
-        },
-      });
 
       /* Hero: pin, grow card to full screen, reveal overlay */
       gsap
@@ -260,80 +186,10 @@ export default function NestSite() {
         .from(".hero__overlay > *", { y: 40, opacity: 0, stagger: 0.15, duration: 0.6 }, 1.2)
         .to({}, { duration: 0.6 });
 
-      /* Fade up */
-      gsap.utils.toArray<HTMLElement>("[data-fade]").forEach((el) => {
-        gsap.from(el, { y: 50, opacity: 0, duration: 1.6, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 88%" } });
-      });
-
-      /* Headings line by line */
-      gsap.utils.toArray<HTMLElement>("[data-split]").forEach((el) => {
-        gsap.from(el.querySelectorAll(".split-line > span"), {
-          yPercent: 110,
-          duration: 1.2,
-          stagger: 0.1,
-          ease: "expo.out",
-          scrollTrigger: { trigger: el, start: "top 85%" },
-        });
-      });
-
-      /* Word-by-word highlight */
-      gsap.utils.toArray<HTMLElement>("[data-words]").forEach((el) => {
-        gsap.to(el.querySelectorAll(".word"), {
-          opacity: 1,
-          stagger: 0.1,
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 45%", scrub: true },
-        });
-      });
-
-      /* Image curtain reveal */
-      gsap.utils.toArray<HTMLElement>(".img-reveal").forEach((wrap) => {
-        const media = wrap.querySelector("img, video");
-        const tl = gsap.timeline({ scrollTrigger: { trigger: wrap, start: "top 85%" } });
-        tl.to(wrap, { clipPath: "inset(0% 0 0 0)", duration: 1.4, ease: "expo.inOut" });
-        if (media) tl.to(media, { scale: 1.05, duration: 1.8, ease: "expo.out" }, 0.2);
-      });
-
-      /* Parallax */
-      gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
-        const amt = parseFloat(el.dataset.parallax || "") || -10;
-        gsap.fromTo(
-          el,
-          { yPercent: -amt / 2 },
-          { yPercent: amt / 2, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: true } }
-        );
-      });
-
-      /* Staggered cards */
-      gsap.utils.toArray<HTMLElement>("[data-stagger-group]").forEach((group) => {
-        gsap.from(group.querySelectorAll("[data-stagger]"), {
-          y: 60,
-          opacity: 0,
-          duration: 1.1,
-          stagger: 0.12,
-          ease: "power3.out",
-          scrollTrigger: { trigger: group, start: "top 80%" },
-        });
-      });
+      sharedReveals();
 
       /* Amenity rows slide in */
       gsap.from(".service", { y: 50, opacity: 0, duration: 1, stagger: 0.1, ease: "power3.out", scrollTrigger: { trigger: ".services__list", start: "top 85%" } });
-
-      /* Counters */
-      gsap.utils.toArray<HTMLElement>("[data-counter]").forEach((el) => {
-        const end = +(el.dataset.counter || 0);
-        const o = { v: 0 };
-        el.textContent = "0";
-        gsap.to(o, {
-          v: end,
-          duration: 2,
-          ease: "power2.out",
-          scrollTrigger: { trigger: el, start: "top 90%" },
-          onUpdate: () => {
-            el.textContent = String(Math.round(o.v));
-          },
-        });
-      });
 
       /* Amenities: floating image follows cursor */
       const float = q(".services__float");
@@ -421,23 +277,8 @@ export default function NestSite() {
           on(el, "click", () => gsap.to(c, { scale: 0, duration: 0.2 }));
         });
 
-        /* Magnetic buttons */
-        document.querySelectorAll<HTMLElement>(".btn").forEach((b) => {
-          on(b, "mousemove", (e) => {
-            const r = b.getBoundingClientRect();
-            gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * 0.25, y: (e.clientY - r.top - r.height / 2) * 0.35, duration: 0.4 });
-          });
-          on(b, "mouseleave", () => gsap.to(b, { x: 0, y: 0, duration: 0.6, ease: "elastic.out(1, .4)" }));
-        });
       }
-
-      /* Footer big text rise */
-      gsap.from(".footer__big", {
-        yPercent: 60,
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: { trigger: ".footer", start: "top bottom", end: "bottom bottom", scrub: true },
-      });
+      magneticButtons(on);
 
       /* Page-load intro */
       gsap
@@ -447,6 +288,7 @@ export default function NestSite() {
             document.body.classList.remove("is-loading");
             if (lenis) lenis.start();
             ScrollTrigger.refresh();
+            if (hash && document.querySelector(hash)) scrollToTarget(lenis, hash, true);
           },
         })
         .from(".header", { opacity: 0, y: -16, duration: 1, clearProps: "transform,opacity" }, 0.2)
@@ -461,11 +303,9 @@ export default function NestSite() {
 
     return () => {
       window.removeEventListener("load", refresh);
-      cleanups.forEach((f) => f());
+      off();
       ctx.revert();
-      if (lenisTick) gsap.ticker.remove(lenisTick);
-      lenis?.destroy();
-      lenisRef.current = null;
+      stopLenis();
       document.body.classList.remove("is-loading");
     };
   }, []);
@@ -488,39 +328,7 @@ export default function NestSite() {
         <span className="cursor__label">View</span>
       </div>
 
-      {/* ========== HEADER ========== */}
-      <header className="header">
-        <a href="#top" className="header__logo" aria-label="The Nest - back to top">
-          <img src="/img/logo-forest.png" alt="The Nest" />
-        </a>
-        <nav className="header__nav">
-          <a href="#about" className="link-line">The Nest</a>
-          <a href="#villas" className="link-line">Villas</a>
-          <a href="#amenities" className="link-line">Amenities</a>
-          <a href="#surrounds" className="link-line">Surrounds</a>
-          <a href="#invest" className="link-line">Invest</a>
-        </nav>
-        <button type="button" className="btn btn--small" onClick={() => openWaitlist("stay")}>
-          Book your stay
-        </button>
-        <button className="header__burger" aria-label="Open menu" onClick={() => setMenuOpen((o) => !o)}>
-          <span></span>
-          <span></span>
-        </button>
-      </header>
-
-      {/* ========== MOBILE MENU ========== */}
-      <div className="menu" aria-hidden={!menuOpen}>
-        <img className="menu__logo" src="/img/logo-cream.png" alt="" />
-        <nav className="menu__nav">
-          <a href="#about">The Nest</a>
-          <a href="#villas">Villas</a>
-          <a href="#amenities">Amenities</a>
-          <a href="#surrounds">Surrounds</a>
-          <a href="#invest">Invest</a>
-          <a href="#waitlist">Waitlist</a>
-        </nav>
-      </div>
+      <SiteHeader home onBook={() => openWaitlist("stay")} />
 
       <main id="top">
         {/* ========== HERO ========== */}
@@ -842,46 +650,7 @@ export default function NestSite() {
         </section>
       </main>
 
-      {/* ========== FOOTER ========== */}
-      <footer className="footer">
-        <div className="footer__top">
-          <a href="#top" className="footer__logo" aria-label="The Nest - back to top">
-            <img src="/img/logo-cream.png" alt="The Nest" />
-          </a>
-          <div className="footer__cols">
-            <div>
-              <h4>Visit</h4>
-              <p>
-                Buwit, Tabanan Regency
-                <br />
-                Bali 82121
-              </p>
-            </div>
-            <div>
-              <h4>Contact</h4>
-              <p>
-                <a href={`mailto:${EMAIL}`} className="link-line">{EMAIL}</a>
-                <br />
-                <a href="#waitlist" className="link-line">Join the waitlist</a>
-              </p>
-            </div>
-            <div>
-              <h4>Follow</h4>
-              <p>
-                <a href="https://www.instagram.com/thenestbali_/" target="_blank" rel="noopener" className="link-line">
-                  Instagram @thenestbali_
-                </a>
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="footer__big" aria-hidden="true">The Nest Bali</div>
-        <div className="footer__bottom">
-          <span>© 2026 The Nest Bali by Roam Resorts</span>
-          <span>Sales &amp; enquiries by ROAM International</span>
-          <a href="#top" className="link-line">Back to top ↑</a>
-        </div>
-      </footer>
+      <SiteFooter home />
 
       {/* ========== VILLA MODAL ========== */}
       <div className={`modal${vOpen ? " is-open" : ""}`} aria-hidden={!vOpen} data-lenis-prevent>

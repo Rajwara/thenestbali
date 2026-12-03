@@ -483,3 +483,90 @@ section { position: relative; }
 .cta__content .cta__form select { flex: 1 1 260px; }
 .cta__form input, .cta__form select { min-width: 0; width: 100%; }
 .cta__form .cta__code { flex: 0 0 90px; width: 90px; }
+
+/* =========================================================
+   Shared header: two logos, overlay mode for dark banners
+   ========================================================= */
+.header__logo .logo--light { display: none; }
+.header--overlay:not(.is-scrolled) .header__logo .logo--dark { display: none; }
+.header--overlay:not(.is-scrolled) .header__logo .logo--light { display: block; }
+.header--overlay:not(.is-scrolled) .header__nav { color: var(--light); }
+.header--overlay:not(.is-scrolled) .header__burger span { background: var(--light); }
+.header--overlay:not(.is-scrolled) .btn--small { background: var(--light); color: var(--ink); }
+.header--overlay:not(.is-scrolled) .btn--small:hover { color: var(--light); }
+.header__nav a[aria-current="page"]::after { transform: scaleX(1); }
+@media (max-width: 1200px) { .header__nav { gap: 24px; } }
+
+/* =========================================================
+   Our Story: door reveal banner
+   ========================================================= */
+.doors { position: relative; height: 350vh; }
+.doors__stage {
+  position: sticky; top: 0; height: 100vh; width: 100%;
+  overflow: hidden; perspective: 1800px; background: var(--dark);
+}
+.doors__bg { position: absolute; inset: 0; will-change: transform; transform: scale(1.18); }
+.doors__bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.doors__bg::after { content: ""; position: absolute; inset: 0; background: rgba(10, 14, 12, .38); }
+.doors__title { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 1; }
+.doors__title h1 {
+  font-family: "Great Vibes", cursive; font-weight: 400; color: var(--light);
+  font-size: clamp(64px, 11vw, 180px); line-height: 1; white-space: nowrap; padding: 0 .2em .15em;
+  clip-path: inset(0 100% 0 0); text-shadow: 0 2px 24px rgba(0, 0, 0, .25);
+}
+.door {
+  position: absolute; top: 0; bottom: 0; width: 50%; z-index: 2;
+  display: grid; place-items: center; text-decoration: none;
+  background-size: cover; background-position: center; background-color: var(--dark);
+  will-change: transform, opacity; backface-visibility: hidden;
+}
+.door::before { content: ""; position: absolute; inset: 0; background: rgba(10, 14, 12, .38); }
+.door--left { left: 0; transform-origin: left center; }
+.door--right { right: 0; transform-origin: right center; }
+.door--right::before { background: rgba(10, 14, 12, .5); }
+.door--left::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 1px; background: rgba(255, 255, 255, .25); }
+.door span {
+  position: relative; font-family: var(--serif); color: var(--light);
+  font-size: clamp(28px, 3vw, 48px); letter-spacing: .005em;
+}
+.doors__hint {
+  position: absolute; left: 50%; bottom: 36px; z-index: 3; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  color: var(--light); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; pointer-events: none;
+}
+.doors__hint i { width: 1px; height: 50px; background: rgba(255,255,255,.3); position: relative; overflow: hidden; }
+.doors__hint i::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 40%; background: var(--light); animation: scrollLine 1.8s var(--ease) infinite; }
+@media (max-width: 767px) {
+  .doors { height: 260vh; }
+  .doors__stage { perspective: 1000px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .doors { height: auto; }
+  .doors__stage { position: relative; }
+  .door, .doors__hint { display: none; }
+  .doors__bg { transform: none; }
+  .doors__title h1 { clip-path: none; }
+}
+
+/* =========================================================
+   Our Story: content sections
+   ========================================================= */
+.story__lede { max-width: 620px; margin-top: 28px; color: var(--muted); font-size: 17px; }
+.story-land { padding-bottom: 0; }
+.story-land .about { padding-bottom: clamp(60px, 8vw, 120px); }
+.process__grid--3 { grid-template-columns: repeat(3, 1fr); }
+.story-philosophy .step p { max-width: 320px; }
+.story-homes { padding: clamp(100px, 14vw, 200px) 0; }
+.story-homes__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 48px); padding: 0 var(--pad); }
+.story-home { display: block; }
+.story-home .img-reveal { height: clamp(320px, 34vw, 560px); }
+.story-home img { transition: transform 1.2s var(--ease); }
+.story-home:hover img { transform: scale(1.04) !important; }
+.story-home h3 { font-family: var(--serif); font-weight: 300; font-size: 30px; margin-top: 18px; }
+.story-home p { color: var(--muted); font-size: 14px; }
+.story-homes__more { padding: 48px var(--pad) 0; }
+.story-cta__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 32px; margin-top: 48px; }
+@media (max-width: 960px) {
+  .process__grid--3 { grid-template-columns: 1fr; }
+  .story-homes__grid { grid-template-columns: 1fr; }
+}
